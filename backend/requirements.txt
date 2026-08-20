@@ -1,0 +1,36 @@
+numpy>=1.24
+scikit-learn>=1.3
+torch>=2.0
+# Opcionales para interacción por voz y cámara:
+SpeechRecognition>=3.10
+pyttsx3>=2.90
+opencv-python>=4.8
+# Transcripción sin red. El modelo español se instala localmente en models/vosk-es.
+vosk>=0.3.45
+# La cámara usa un modelo ONNX local en models/face_emotion.onnx.
+# Memoria semántica local opcional: sentence-transformers
+sentence-transformers>=2.2.2
+
+# API móvil
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+# LLM local opcional
+transformers>=4.45
+accelerate>=0.34
+# Seguridad / autenticación
+PyJWT>=2.9
+pwdlib[argon2]>=0.2
+python-multipart>=0.0.9
+# PostgreSQL opcional para producción
+psycopg[binary]>=3.2
+SQLAlchemy>=2.0,<3
+alembic>=1.13,<2
+python-dotenv>=1.0,<2
+python-jose[cryptography]>=3.3,<4
+argon2-cffi>=23.1,<26
+
+google-auth>=2.35,<3
+httpx>=0.27,<1
+slowapi>=0.1.9,<1
+# Etapa 11 security

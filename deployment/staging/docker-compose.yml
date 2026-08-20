@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gisam
+      POSTGRES_USER: gisam
+      POSTGRES_PASSWORD: CHANGE_ME
+    volumes:
+      - gisam_staging_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gisam -d gisam"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gisam_staging_pg:

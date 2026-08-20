@@ -1,0 +1,39 @@
+{
+  "python": {
+    "files_scanned": 104,
+    "findings": [
+      {
+        "severity": "review",
+        "file": "security/audit_stage12.py",
+        "issue": "Patrón sensible: password ="
+      },
+      {
+        "severity": "review",
+        "file": "security/audit_stage12.py",
+        "issue": "Patrón sensible: api_key ="
+      }
+    ]
+  },
+  "env": [
+    {
+      "severity": "review",
+      "file": ".env.example",
+      "issue": "Archivo .env de ejemplo contiene variables sensibles; verificar que sean placeholders y no secretos reales."
+    },
+    {
+      "severity": "review",
+      "file": ".env.stage11.example",
+      "issue": "Archivo .env de ejemplo contiene variables sensibles; verificar que sean placeholders y no secretos reales."
+    },
+    {
+      "severity": "review",
+      "file": ".env.stage7.example",
+      "issue": "Archivo .env de ejemplo contiene variables sensibles; verificar que sean placeholders y no secretos reales."
+    },
+    {
+      "severity": "review",
+      "file": ".env.stage8.example",
+      "issue": "Archivo .env de ejemplo contiene variables sensibles; verificar que sean placeholders y no secretos reales."
+    }
+  ]
+}
