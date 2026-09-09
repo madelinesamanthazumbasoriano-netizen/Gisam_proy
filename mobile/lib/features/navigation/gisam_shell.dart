@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../core/gisam_controller.dart';
-import '../home/home_page.dart';
-import '../friends/friends_page.dart';
-import '../music/music_page.dart';
-import '../community/community_page.dart';
+import '../../core/services/api_service.dart';
 import '../chatbot/chatbot_page.dart';
+import '../community/community_page.dart';
+import '../friends/friends_page.dart';
 import '../game/game_page.dart';
-import '../store/store_page.dart';
+import '../home/home_page.dart';
+import '../music/music_page.dart';
 import '../settings/settings_page.dart';
+import '../store/store_page.dart';
 
 class GisamShell extends StatefulWidget {
   final GisamController controller;
@@ -22,12 +24,13 @@ class _GisamShellState extends State<GisamShell> {
   int index = 0;
 
   List<Widget> get pages => [
-    HomePage(controller: widget.controller),
-    FriendsPage(controller: widget.controller),
-    MusicPage(),
-    CommunityPage(),
-    ChatbotPage(controller: widget.controller),
-  ];
+        HomePage(controller: widget.controller),
+        FriendsPage(
+            userId: widget.controller.userId, baseUrl: ApiService.baseUrl),
+        MusicPage(),
+        CommunityPage(),
+        ChatbotPage(controller: widget.controller),
+      ];
 
   void openMore() {
     showModalBottomSheet(
@@ -50,7 +53,8 @@ class _GisamShellState extends State<GisamShell> {
               title: const Text('Videojuego'),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const GamePage()));
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const GamePage()));
               },
             ),
             ListTile(
@@ -58,7 +62,8 @@ class _GisamShellState extends State<GisamShell> {
               title: const Text('Tienda'),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const StorePage()));
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const StorePage()));
               },
             ),
             ListTile(
@@ -66,7 +71,8 @@ class _GisamShellState extends State<GisamShell> {
               title: const Text('Ajustes'),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()));
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()));
               },
             ),
           ],
@@ -91,11 +97,26 @@ class _GisamShellState extends State<GisamShell> {
         selectedIndex: index,
         onDestinationSelected: (value) => setState(() => index = value),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Inicio'),
-          NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'Amigos'),
-          NavigationDestination(icon: Icon(Icons.music_note_outlined), selectedIcon: Icon(Icons.music_note), label: 'Música'),
-          NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'Comunidad'),
-          NavigationDestination(icon: Icon(Icons.smart_toy_outlined), selectedIcon: Icon(Icons.smart_toy), label: 'IA'),
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Inicio'),
+          NavigationDestination(
+              icon: Icon(Icons.people_outline),
+              selectedIcon: Icon(Icons.people),
+              label: 'Amigos'),
+          NavigationDestination(
+              icon: Icon(Icons.music_note_outlined),
+              selectedIcon: Icon(Icons.music_note),
+              label: 'Música'),
+          NavigationDestination(
+              icon: Icon(Icons.groups_outlined),
+              selectedIcon: Icon(Icons.groups),
+              label: 'Comunidad'),
+          NavigationDestination(
+              icon: Icon(Icons.smart_toy_outlined),
+              selectedIcon: Icon(Icons.smart_toy),
+              label: 'IA'),
         ],
       ),
     );

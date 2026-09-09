@@ -5,7 +5,8 @@ class RealtimeService {
   WebSocketChannel? _channel;
 
   Stream<dynamic> connect(String baseHttpUrl) {
-    final uri = Uri.parse(baseHttpUrl.replaceFirst(RegExp(r'^http'), 'ws') + '/ws/chat');
+    final uri = Uri.parse(
+        '${baseHttpUrl.replaceFirst(RegExp(r'^http'), 'ws')}/ws/chat');
     _channel = WebSocketChannel.connect(uri);
     return _channel!.stream;
   }

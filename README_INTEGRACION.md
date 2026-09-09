@@ -3,7 +3,7 @@
 ## Flujo completo
 
 ```text
-📱 Flutter
+Flutter
    │
    ├── Inicio
    ├── Amigos / QR
