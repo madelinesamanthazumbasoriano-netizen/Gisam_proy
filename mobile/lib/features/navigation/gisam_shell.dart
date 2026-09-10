@@ -13,8 +13,15 @@ import '../store/store_page.dart';
 
 class GisamShell extends StatefulWidget {
   final GisamController controller;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
-  const GisamShell({super.key, required this.controller});
+  const GisamShell({
+    super.key,
+    required this.controller,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
 
   @override
   State<GisamShell> createState() => _GisamShellState();
@@ -61,7 +68,10 @@ class _GisamShellState extends State<GisamShell> {
               _openPage(const StorePage());
               return;
             case 3:
-              _openPage(const SettingsPage());
+              _openPage(SettingsPage(
+                themeMode: widget.themeMode,
+                onThemeModeChanged: widget.onThemeModeChanged,
+              ));
               return;
             case 4:
               _openPage(const GamePage());
