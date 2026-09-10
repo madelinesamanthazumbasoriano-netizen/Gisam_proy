@@ -33,6 +33,18 @@ El endpoint esperado por ahora es:
 
 `POST /chat`
 
+La app no guarda claves de modelos. El backend configura NVIDIA Nemotron con
+`NVIDIA_API_KEY` en `backend/.env`.
+
+## Recursos visuales y música
+
+- Fondos por pantalla: `assets/themes/` (Inicio, Perfil, Música, Comunidad,
+  Tienda, Ajustes e IA).
+- Pistas autorizadas: `assets/music/`.
+
+No se incluyen audios de terceros; para reproducción real añade pistas con
+licencia o conecta un proveedor mediante OAuth.
+
 Body:
 
 ```json

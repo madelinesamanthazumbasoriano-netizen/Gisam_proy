@@ -35,6 +35,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
           'text': data['response'] ?? 'No pude responder.',
           'emotion': data['emotion'],
           'llm': data['llm_used'] == true,
+          'model': (data['llm'] as Map<String, dynamic>?)?['model'],
         });
         canRate = true;
       });
@@ -97,7 +98,10 @@ class _ChatbotPageState extends State<ChatbotPage> {
                               ),
                             ],
                             if (!user && m['llm'] == true)
-                              const Text('LLM local', style: TextStyle(fontSize: 11)),
+                              Text(
+                                'Respuesta generada por ${m['model'] ?? 'NVIDIA Nemotron'}',
+                                style: const TextStyle(fontSize: 11),
+                              ),
                           ],
                         ),
                       ),

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/gisam_controller.dart';
-import '../../core/services/api_service.dart';
 import '../chatbot/chatbot_page.dart';
 import '../community/community_page.dart';
 import '../friends/friends_page.dart';
 import '../game/game_page.dart';
 import '../home/home_page.dart';
 import '../music/music_page.dart';
+import '../profile/profile_page.dart';
 import '../settings/settings_page.dart';
 import '../store/store_page.dart';
 
@@ -25,60 +25,15 @@ class _GisamShellState extends State<GisamShell> {
 
   List<Widget> get pages => [
         HomePage(controller: widget.controller),
-        FriendsPage(
-            userId: widget.controller.userId, baseUrl: ApiService.baseUrl),
-        MusicPage(),
+        FriendsPage(controller: widget.controller),
+        MusicPage(controller: widget.controller),
         CommunityPage(),
         ChatbotPage(controller: widget.controller),
       ];
 
-  void openMore() {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.music_note),
-              title: const Text('Música'),
-              onTap: () {
-                Navigator.pop(context);
-                setState(() => index = 2);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.games),
-              title: const Text('Videojuego'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const GamePage()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.store),
-              title: const Text('Tienda'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const StorePage()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Ajustes'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const SettingsPage()));
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+  void _openPage(Widget page) {
+    Navigator.pop(context);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   @override
@@ -88,6 +43,43 @@ class _GisamShellState extends State<GisamShell> {
     }
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('GISAM'),
+      ),
+      drawer: NavigationDrawer(
+        selectedIndex: null,
+        onDestinationSelected: (value) {
+          switch (value) {
+            case 0:
+              Navigator.pop(context);
+              setState(() => index = 0);
+              return;
+            case 1:
+              _openPage(ProfilePage(controller: widget.controller));
+              return;
+            case 2:
+              _openPage(const StorePage());
+              return;
+            case 3:
+              _openPage(const SettingsPage());
+              return;
+            case 4:
+              _openPage(const GamePage());
+              return;
+          }
+        },
+        children: const [
+          Padding(
+            padding: EdgeInsets.fromLTRB(28, 20, 16, 10),
+            child: Text('Explorar', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          ),
+          NavigationDrawerDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: Text('Inicio')),
+          NavigationDrawerDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: Text('Perfil')),
+          NavigationDrawerDestination(icon: Icon(Icons.store_outlined), selectedIcon: Icon(Icons.store), label: Text('Tienda')),
+          NavigationDrawerDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: Text('Ajustes')),
+          NavigationDrawerDestination(icon: Icon(Icons.sports_esports_outlined), selectedIcon: Icon(Icons.sports_esports), label: Text('Videojuego')),
+        ],
+      ),
       body: IndexedStack(index: index, children: pages),
       floatingActionButton: FloatingActionButton(
         onPressed: () => setState(() => index = 4),

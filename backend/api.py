@@ -22,7 +22,12 @@ from services.memoria import guardar, obtener_historial
 from db.health import database_health
 from Interaccion.personalidad import actualizar_personalidad, modular_respuesta
 from Conocimiento_Datos.aprendizaje_social import registrar_respuesta, mejor_estrategia
-from api_llm import generar_con_llm, llm_disponible
+from api_llm import generar_con_llm, llm_configuracion, llm_disponible
+from Conocimiento_Datos.aprendizaje_autonomo import (
+    detener_aprendizaje_autonomo,
+    estado_automatizacion,
+    iniciar_aprendizaje_autonomo,
+)
 
 APP_VERSION = "0.2.0"
 
@@ -104,6 +109,12 @@ def inicializar_api_db() -> None:
 @app.on_event("startup")
 def startup() -> None:
     inicializar_api_db()
+    iniciar_aprendizaje_autonomo()
+
+
+@app.on_event("shutdown")
+def shutdown() -> None:
+    detener_aprendizaje_autonomo()
 
 
 @app.get("/health/db")
@@ -117,6 +128,8 @@ def health() -> dict[str, Any]:
         "ok": True,
         "gisam": APP_VERSION,
         "llm_disponible": llm_disponible(),
+        "llm": llm_configuracion(),
+        "automation": estado_automatizacion(),
         "ml_entrenado": bool(getattr(modelo_ml, "entrenado", False)),
         "dl_entrenado": bool(getattr(modelo_dl, "entrenado", False)),
     }
@@ -301,6 +314,7 @@ def chat(request: ChatRequest, authorization: str | None = Header(default=None))
         "dl": resultado.prediccion_dl.tolist(),
         "final": resultado.prediccion_final.tolist(),
         "llm_used": bool(generada) if not crisis else False,
+        "llm": llm_configuracion(),
         "strategy": estrategia,
         "crisis_detected": crisis,
     }

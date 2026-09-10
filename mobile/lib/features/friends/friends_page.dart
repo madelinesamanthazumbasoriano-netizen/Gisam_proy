@@ -1,51 +1,102 @@
 import 'package:flutter/material.dart';
-import '../../core/services/user_service.dart';
+import '../../core/gisam_controller.dart';
 
 class FriendsPage extends StatefulWidget {
-  final String userId;
-  final String baseUrl;
-  const FriendsPage({super.key, required this.userId, required this.baseUrl});
+  final GisamController controller;
+  const FriendsPage({super.key, required this.controller});
 
   @override
   State<FriendsPage> createState() => _FriendsPageState();
 }
 
 class _FriendsPageState extends State<FriendsPage> {
-  late final UserService api;
-  String? invite;
+  final _friendId = TextEditingController();
+  bool _submitting = false;
 
   @override
-  void initState() {
-    super.initState();
-    api = UserService(baseUrl: widget.baseUrl);
+  void dispose() {
+    _friendId.dispose();
+    super.dispose();
   }
 
-  Future<void> generate() async {
-    final token = await api.createInvite(widget.userId);
-    if (mounted) setState(() => invite = token);
+  Future<void> _addFriend() async {
+    final friendId = _friendId.text.trim();
+    if (friendId.isEmpty || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      await widget.controller.addFriend(friendId);
+      _friendId.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Amigo agregado correctamente.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No fue posible agregar al amigo. Revisa la conexión y el identificador.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('👥 Amigos')),
-    body: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          const Text('Genera una invitación QR de corta duración.', textAlign: TextAlign.center),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: generate,
-            icon: const Icon(Icons.qr_code_2),
-            label: const Text('Generar invitación'),
-          ),
-          const SizedBox(height: 20),
-          if (invite != null)
-            SelectableText(invite!, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          const Text('El token no contiene contraseñas ni secretos de la cuenta.'),
-        ],
+  Widget build(BuildContext context) {
+    final friends = widget.controller.friends;
+    return Scaffold(
+      appBar: AppBar(title: const Text('👥 Amigos')),
+      body: RefreshIndicator(
+        onRefresh: widget.controller.refreshProfile,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text('Conecta con otra persona mediante su identificador de GISAM.'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _friendId,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _addFriend(),
+              decoration: const InputDecoration(
+                labelText: 'Identificador de amigo',
+                prefixIcon: Icon(Icons.person_add_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _submitting ? null : _addFriend,
+              icon: const Icon(Icons.person_add),
+              label: Text(_submitting ? 'Agregando...' : 'Agregar amigo'),
+            ),
+            const SizedBox(height: 24),
+            Text('Tus amigos (${friends.length})', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            if (friends.isEmpty)
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.people_outline),
+                  title: Text('Aún no tienes amigos agregados'),
+                  subtitle: Text('Cuando agregues a alguien aparecerá aquí.'),
+                ),
+              ),
+            ...friends.map((friend) {
+              final item = friend as Map<String, dynamic>;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.person)),
+                  title: Text(item['id']?.toString() ?? 'Usuario GISAM'),
+                  subtitle: item['created_at'] == null
+                      ? null
+                      : Text('Agregado: ${item['created_at']}'),
+                ),
+              );
+            }),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

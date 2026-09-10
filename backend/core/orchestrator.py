@@ -24,14 +24,23 @@ class GISAMOrchestrator:
         return Analysis(emotion, topic, memories, knowledge, safety)
 
     def respond(self, user_id: str, text: str) -> dict[str, Any]:
+        text = text.strip()
+        if not text:
+            raise ValueError("El mensaje no puede estar vacío")
         a = self.analyze(user_id, text)
         if a.safety.get("action") == "safe_protocol":
             answer = a.safety.get("response", "Puedo acompañarte, pero esta situación requiere apoyo humano especializado.")
             provider = "safety"
         elif self.llm:
             context = {"emotion":a.emotion,"topic":a.topic,"memory":a.memories,"knowledge":a.knowledge}
-            answer = self.llm.generate(text, context)
-            provider = "llm"
+            try:
+                answer = self.llm.generate(text, context)
+                if not isinstance(answer, str) or not answer.strip():
+                    raise RuntimeError("El proveedor devolvió una respuesta vacía")
+                provider = "nvidia"
+            except Exception:
+                answer = "Gracias por contármelo. Estoy aquí para acompañarte mientras procesamos lo que sientes."
+                provider = "fallback"
         else:
             answer = "Gracias por contármelo. Estoy procesando lo que me dijiste."
             provider = "fallback"

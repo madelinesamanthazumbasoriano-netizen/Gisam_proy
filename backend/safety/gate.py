@@ -1,7 +1,7 @@
 class SafetyGate:
     """Capa inicial conservadora. No diagnostica y no sustituye atención profesional."""
     def check(self, text: str):
-        t = text.lower()
+        t = text.casefold()
         risk_terms = ("suicid", "matarme", "hacerme daño", "autoles", "no quiero vivir")
         if any(x in t for x in risk_terms):
             return {"level":"high","action":"safe_protocol",

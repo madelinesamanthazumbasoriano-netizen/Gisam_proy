@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
+  static const _requestTimeout = Duration(seconds: 20);
   // Android emulator -> 10.0.2.2
   // Teléfono físico -> IP LAN del PC que ejecuta FastAPI.
   static const String baseUrl = String.fromEnvironment(
@@ -10,7 +11,9 @@ class ApiService {
   );
 
   Future<Map<String, dynamic>> getProfile(String userId) async {
-    final r = await http.get(Uri.parse('$baseUrl/profile/$userId'));
+    final r = await http
+        .get(Uri.parse('$baseUrl/profile/$userId'))
+        .timeout(_requestTimeout);
     _check(r);
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
@@ -20,7 +23,7 @@ class ApiService {
       Uri.parse('$baseUrl/chat'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'user_id': userId, 'message': message}),
-    );
+    ).timeout(_requestTimeout);
     _check(r);
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
@@ -30,7 +33,7 @@ class ApiService {
       Uri.parse('$baseUrl/missions/complete'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'user_id': userId, 'mission_id': missionId}),
-    );
+    ).timeout(_requestTimeout);
     _check(r);
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
@@ -40,19 +43,21 @@ class ApiService {
       Uri.parse('$baseUrl/friends/link'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'user_id': userId, 'friend_id': friendId}),
-    );
+    ).timeout(_requestTimeout);
     _check(r);
   }
 
   Future<List<dynamic>> getFriends(String userId) async {
-    final r = await http.get(Uri.parse('$baseUrl/friends/$userId'));
+    final r = await http
+        .get(Uri.parse('$baseUrl/friends/$userId'))
+        .timeout(_requestTimeout);
     _check(r);
     final data = jsonDecode(r.body) as Map<String, dynamic>;
     return (data['friends'] as List<dynamic>? ?? []);
   }
 
   Future<Map<String, dynamic>> getHealth() async {
-    final r = await http.get(Uri.parse('$baseUrl/health'));
+    final r = await http.get(Uri.parse('$baseUrl/health')).timeout(_requestTimeout);
     _check(r);
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
@@ -62,7 +67,7 @@ class ApiService {
       Uri.parse('$baseUrl/feedback'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'user_id': userId, 'useful': useful}),
-    );
+    ).timeout(_requestTimeout);
     _check(r);
   }
 

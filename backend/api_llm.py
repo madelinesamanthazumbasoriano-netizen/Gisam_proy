@@ -1,43 +1,30 @@
-"""Capa LLM opcional de GISAM.
+"""Cliente del LLM de NVIDIA para el chat de GISAM.
 
-Carga el modelo local solo cuando existe y solo usa el contenido conversacional
-como contexto. Si no hay modelo, devuelve None y el motor híbrido continúa con
-su respuesta segura.
+La clave nunca sale del backend: Flutter solo conversa con ``POST /chat``.
+NVIDIA NIM expone una API compatible con Chat Completions.
 """
 from __future__ import annotations
 
-from typing import Any
+import json
+import os
+import urllib.error
+import urllib.request
 
-_tokenizer: Any = None
-_modelo: Any = None
-_intento_carga = False
+NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+NEMOTRON_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 
 def llm_disponible() -> bool:
-    try:
-        from pathlib import Path
-        import config
-        return config.GENERATIVE_MODEL_PATH.is_dir() and any(config.GENERATIVE_MODEL_PATH.iterdir())
-    except Exception:
-        return False
+    """Indica si el backend tiene una credencial de NVIDIA configurada."""
+    return bool(os.getenv("NVIDIA_API_KEY", "").strip())
 
 
-def _cargar():
-    global _tokenizer, _modelo, _intento_carga
-    if _intento_carga:
-        return _tokenizer, _modelo
-    _intento_carga = True
-
-    if not llm_disponible():
-        return None, None
-
-    try:
-        from models.mod_generativo import cargar_modelo_generativo
-        _tokenizer, _modelo = cargar_modelo_generativo()
-    except Exception:
-        _tokenizer, _modelo = None, None
-
-    return _tokenizer, _modelo
+def llm_configuracion() -> dict[str, str | bool]:
+    return {
+        "provider": "nvidia",
+        "model": os.getenv("GISAM_LLM_MODEL", NEMOTRON_MODEL),
+        "available": llm_disponible(),
+    }
 
 
 def generar_con_llm(
@@ -45,35 +32,67 @@ def generar_con_llm(
     texto: str,
     emocion: str,
     contexto: list[dict[str, str]],
+    contexto_extra: dict[str, object] | None = None,
 ) -> str | None:
-    tokenizer, modelo = _cargar()
-    if tokenizer is None or modelo is None:
+    api_key = os.getenv("NVIDIA_API_KEY", "").strip()
+    if not api_key:
         return None
 
+    system = (
+        "Eres GISAM, un asistente de acompañamiento general que responde en "
+        "español con calidez y de forma breve. No diagnostiques ni sustituyas "
+        "a profesionales. No inventes datos. Ante riesgo de autolesión, anima "
+        "a buscar ayuda inmediata y respeta el protocolo de seguridad."
+    )
+    history = [
+        {
+            "message": item.get("texto", ""),
+            "emotion": item.get("emocion", ""),
+            "response": item.get("respuesta", ""),
+        }
+        for item in contexto[-8:]
+    ]
+    body = {
+        "model": os.getenv("GISAM_LLM_MODEL", NEMOTRON_MODEL),
+        "messages": [
+            {"role": "system", "content": system},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "message": texto,
+                        "detected_emotion": emocion,
+                        "history": history,
+                        "authorized_context": contexto_extra or {},
+                    },
+                    ensure_ascii=False,
+                ),
+            },
+        ],
+        "temperature": 0.7,
+        "max_tokens": 500,
+        "stream": False,
+    }
+    request = urllib.request.Request(
+        os.getenv("GISAM_NVIDIA_API_URL", NVIDIA_API_URL),
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+
     try:
-        import torch
-        from models.mod_generativo import construir_prompt
-
-        prompt = construir_prompt(texto, emocion, contexto)
-        entradas = tokenizer(prompt, return_tensors="pt")
-        dispositivo = next(modelo.parameters()).device
-        entradas = {k: v.to(dispositivo) for k, v in entradas.items()}
-
-        with torch.inference_mode():
-            salida = modelo.generate(
-                **entradas,
-                max_new_tokens=220,
-                do_sample=True,
-                temperature=0.7,
-                top_p=0.9,
-                pad_token_id=tokenizer.eos_token_id,
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = json.load(response)
+        content = data["choices"][0]["message"].get("content", "")
+        if isinstance(content, list):
+            content = "".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
             )
-
-        texto_generado = tokenizer.decode(
-            salida[0][entradas["input_ids"].shape[1]:],
-            skip_special_tokens=True,
-        ).strip()
-
-        return texto_generado or None
-    except Exception:
+        return content.strip() or None
+    except (KeyError, IndexError, TypeError, ValueError, urllib.error.URLError):
+        # La respuesta segura del pipeline sigue disponible si NVIDIA falla.
         return None

@@ -42,6 +42,19 @@ Flutter
 
 ## LLM
 
+El motor de lenguaje configurado para la API móvil es
+`nvidia/nemotron-3.5-lightning-30b-a3b` mediante NVIDIA NIM. Antes de iniciar
+`api.py`, crea `backend/.env` a partir de `.env.example` y asigna
+`NVIDIA_API_KEY`. La clave se conserva en el backend y no debe añadirse a la
+aplicación Flutter ni subirse al repositorio.
+
+## Automatización de IA
+
+Al arrancar la API, el ciclo de aprendizaje autorizado se ejecuta en segundo
+plano como máximo una vez. Solo usa fuentes permitidas y ejemplos locales
+validados; no usa conversaciones para entrenamiento. El estado no sensible se
+consulta en `GET /health` bajo `automation`.
+
 El backend busca un modelo local en:
 
 `models/generative/`

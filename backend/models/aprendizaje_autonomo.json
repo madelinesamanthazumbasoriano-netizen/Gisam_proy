@@ -1,0 +1,22 @@
+{
+  "dataset_huella": "f0b64a602dfc5180a3015325a2b9a9bd08ffa3c18f358e48f682d30085e2e0dd",
+  "ultimo_ciclo": "2026-09-10T03:26:15.210269+00:00",
+  "ultimo_resultado": {
+    "iniciado_en": "2026-09-10T03:26:11.273407+00:00",
+    "web": {
+      "OMS - trastornos mentales": "actualizada",
+      "NIMH - cuidado de salud mental": "actualizada",
+      "APA - expresión emocional": "actualizada"
+    },
+    "fuentes_aprobadas": 3,
+    "dl": {
+      "entrenado": false,
+      "error": "ValueError"
+    },
+    "ml": {
+      "entrenado": false,
+      "motivo": "ejemplos insuficientes",
+      "ejemplos": 2
+    }
+  }
+}

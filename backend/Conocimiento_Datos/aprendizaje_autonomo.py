@@ -23,7 +23,9 @@ from typing import Any
 import config
 
 _BLOQUEO = threading.Lock()
+_CONTROL = threading.Lock()
 _DETENIDO = threading.Event()
+_HILO: threading.Thread | None = None
 
 
 
@@ -165,18 +167,34 @@ def ciclo_autonomo() -> None:
 
 def iniciar_aprendizaje_autonomo() -> threading.Thread | None:
     """Inicia el ciclo en segundo plano y devuelve su hilo."""
+    global _HILO
     if not config.AUTO_LEARNING_ENABLED:
         return None
 
-    hilo = threading.Thread(
-        target=ciclo_autonomo,
-        name="gisam-aprendizaje",
-        daemon=True,
-    )
-    hilo.start()
-    return hilo
+    with _CONTROL:
+        if _HILO is not None and _HILO.is_alive():
+            return _HILO
+        _DETENIDO.clear()
+        _HILO = threading.Thread(
+            target=ciclo_autonomo,
+            name="gisam-aprendizaje",
+            daemon=True,
+        )
+        _HILO.start()
+        return _HILO
 
 
 def detener_aprendizaje_autonomo() -> None:
     """Solicita la parada del ciclo periódico."""
     _DETENIDO.set()
+
+
+def estado_automatizacion() -> dict[str, Any]:
+    """Estado seguro para health checks; nunca incluye conversaciones ni claves."""
+    estado = _cargar_estado()
+    hilo_activo = _HILO is not None and _HILO.is_alive()
+    return {
+        "enabled": config.AUTO_LEARNING_ENABLED,
+        "running": hilo_activo,
+        "last_cycle": estado.get("ultimo_ciclo"),
+    }

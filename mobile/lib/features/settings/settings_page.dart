@@ -54,6 +54,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.wallpaper_outlined),
+            title: Text('Fondos por sección'),
+            subtitle: Text('La estructura assets/themes ya está lista para añadir fondos de Inicio, Perfil, Música, Comunidad, Tienda, Ajustes e IA.'),
+          ),
+        ),
       ],
     ),
   );
